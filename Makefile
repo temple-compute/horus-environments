@@ -19,7 +19,7 @@ SOURCE_DIR = src/horus_environments
 PROJECT_NAME = horus-environments
 ORGANIZATION = Temple Compute
 
-.PHONY: test lint format type-check clean help ruff-check ruff-format-check mypy-check babel-update babel-check babel-add babel-extract
+.PHONY: test lint format type-check clean help release ruff-check ruff-format-check mypy-check babel-update babel-check babel-add babel-extract
 
 help:
 	@echo "Available commands:"
@@ -35,6 +35,7 @@ help:
 	@echo "  babel-add           Add a new language (usage: make babel-add LANG=es)"
 	@echo "  babel-extract       Extract translatable strings to messages.pot"
 	@echo "  clean               Remove cache files"
+	@echo "  release             Tag origin/main and publish a release (ARGS=--dry-run to preview)"
 
 test:
 	# Set PYTHONPATH to current directory to ensure tests can find other test modules
@@ -95,6 +96,9 @@ babel-check:
 	else \
 		echo "No .po catalogs to compile yet."; \
 	fi
+
+release:
+	scripts/release.sh $(ARGS)
 
 babel-add:
 	pybabel init -i $(MESSAGES_POT) -d $(LOCALE_DIR) -l $(LANG) -D $(DOMAIN)
