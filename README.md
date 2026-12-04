@@ -183,6 +183,20 @@ tasks:
       kind: local
 ```
 
+## Releasing
+
+Releases use calendar versions, like tc-os: tag `vYYYY.M.D.N` (UTC date, no
+zero padding; `N` starts at 1 each day), so the package version is the tag
+without the `v`, e.g. `2026.12.4.1`. Merging to `main` does not release.
+
+```bash
+make release ARGS=--dry-run   # print the next tag
+make release                  # signed tag on origin/main, push, GitHub release
+```
+
+Publishing the GitHub release builds the package and uploads it to PyPI. The
+workflow rejects tags that are not `vYYYY.M.D.N`.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

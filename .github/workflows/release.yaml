@@ -11,6 +11,19 @@ jobs:
       id-token: write
 
     steps:
+      - name: Check calendar version tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v([0-9]{4})\.([0-9]{1,2})\.([0-9]{1,2})\.[0-9]+$ ]]; then
+            echo "::error::$TAG is not vYYYY.M.D.N"; exit 1
+          fi
+          day="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}"
+          parsed=$(date -u -d "${day//./-}" +%Y.%-m.%-d 2>/dev/null || true)
+          if [[ "$parsed" != "$day" ]]; then
+            echo "::error::$TAG has an invalid or zero-padded date"; exit 1
+          fi
+
       - uses: actions/checkout@v6
 
       - name: Set up Python
