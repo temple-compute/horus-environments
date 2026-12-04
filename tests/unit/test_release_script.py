@@ -56,16 +56,20 @@ def _next_tag(tmp_path: Path, tags: list[str]) -> str:
 @pytest.mark.parametrize(
     ("tags", "expected"),
     [
-        ([], f"v{TODAY}.1"),
-        (["v0.1.9", "v2026.12.3.4", "v2026.12.40.2"], f"v{TODAY}.1"),
-        ([f"v{TODAY}.1", f"v{TODAY}.2"], f"v{TODAY}.3"),
-        ([f"v{TODAY}.{n}" for n in range(1, 11)], f"v{TODAY}.11"),
+        ([], f"v{TODAY}"),
+        (["v0.1.9", "v2026.12.3", "v2026.12.40.2"], f"v{TODAY}"),
+        ([f"v{TODAY}"], f"v{TODAY}.1"),
+        ([f"v{TODAY}", f"v{TODAY}.1", f"v{TODAY}.2"], f"v{TODAY}.3"),
+        (
+            [f"v{TODAY}", *(f"v{TODAY}.{n}" for n in range(1, 11))],
+            f"v{TODAY}.11",
+        ),
     ],
 )
 def test_dry_run_prints_next_tag(
     tmp_path: Path, tags: list[str], expected: str
 ) -> None:
-    """The next tag counts up from today's highest N, starting at 1."""
+    """The day's first tag has no N; later ones count up from .1."""
     assert _next_tag(tmp_path, tags) == expected
 
 
