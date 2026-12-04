@@ -5,6 +5,7 @@ Python environment executors for Horus tasks.
 import asyncio
 import hashlib
 import json
+import posixpath
 import re
 import shlex
 from contextlib import aclosing
@@ -160,12 +161,11 @@ class PythonEnvironmentExecutor(BaseExecutor):
     def _environment_path(self, task: "BaseTask") -> str:
         """Return the target-side path where the environment lives."""
         shared = self._shared_paths.get(task.id)
-        if shared is not None:
-            return shared
-        env_dir = Path(self.environment_dir)
-        if env_dir.is_absolute():
-            return str(env_dir)
-        return f"{task.working_dir}/{self.environment_dir}"
+        # venvs hardcode this path in bin/activate and script shebangs: a
+        # ".." through a task dir would break the env once that dir is gone.
+        return posixpath.normpath(
+            shared or posixpath.join(task.working_dir, self.environment_dir)
+        )
 
     def _locked_setup_command(self, task: "BaseTask") -> str:
         """

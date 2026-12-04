@@ -672,6 +672,37 @@ class TestEnvironmentExecutorExecute:
         assert ("progress" in logged) is (backend == "partial")
 
     @pytest.mark.asyncio
+    @pytest.mark.skipif(shutil.which("uv") is None, reason="needs uv")
+    async def test_env_outlives_the_task_dir_it_was_built_from(
+        self, horus_context: HorusContext, tmp_path: Path
+    ) -> None:
+        """A relative env dir with ``..`` survives deleting its first task."""
+        del horus_context
+        executor = UvPythonEnvironmentExecutor(
+            python=sys.executable, environment_dir="../../.horus_uv_env"
+        )
+        target = _make_mock_target()
+        target.resolved_working_directory = str(tmp_path)
+        target.mkdir = AsyncMock(
+            side_effect=lambda path: Path(path).mkdir(parents=True)
+        )
+        target.run_command = AsyncMock(side_effect=_run_in_shell)
+        python = tmp_path / ".horus_uv_env" / "bin" / "python"
+        for task_id in ("first", "second"):
+            task = HorusTask(
+                id=task_id,
+                name=task_id,
+                executor=executor,
+                runtime=CommandRuntime(
+                    command=f'test "$(command -v python)" = {python}'
+                ),
+            )
+            task._execution_id = "exec"
+            with patch.object(task, "target", target):
+                await executor._execute(task)
+            shutil.rmtree(tmp_path / task_id)
+
+    @pytest.mark.asyncio
     async def test_execute_cancellation_kills_process(
         self, horus_context: HorusContext
     ) -> None:
